@@ -2,21 +2,40 @@ const canvas = document.getElementById("card");
 const ctx = canvas.getContext("2d");
 const statusEl = document.getElementById("status");
 
+const DEFAULT_REFLECTION = [
+  "Miro este año con gratitud: por los días buenos, por los retos que me hicieron crecer y por las personas que estuvieron cerca.",
+  "Me quedo con lo aprendido, suelto lo que ya cumplió su ciclo y recibo el 2027 con ilusión.",
+  "Que el nuevo año nos regale salud, calma, cariño y motivos para sonreír.",
+].join("\n\n");
+
 const PRESETS = {
+  reflexion: {
+    message: DEFAULT_REFLECTION,
+    closing: "Por un año nuevo de esperanza y alegría.",
+  },
   familia: {
     to: "Familia",
-    message:
-      "Que este nuevo año nos encuentre juntos, con salud, paz y muchos motivos para celebrar.",
+    message: [
+      "Gracias por estar cerca este año, en los días sencillos y en los que más costaron.",
+      "Que el 2027 nos encuentre juntos, con salud, paz y motivos para celebrar en casa.",
+    ].join("\n\n"),
+    closing: "Por un nuevo año compartido.",
   },
   amigos: {
     to: "Amigos",
-    message:
-      "Gracias por cada risa de este año. Que el 2027 llegue con alegría, proyectos cumplidos y buenos encuentros.",
+    message: [
+      "Gracias por cada risa, cada conversación y cada momento que hizo más ligero este año.",
+      "Que el 2027 llegue con alegría, proyectos cumplidos y nuevos encuentros.",
+    ].join("\n\n"),
+    closing: "Por seguir caminando juntos.",
   },
   trabajo: {
     to: "Equipo",
-    message:
-      "Gracias por su confianza. Les deseo un feliz y próspero 2027, con salud, logros y nuevos éxitos compartidos.",
+    message: [
+      "Gracias por la confianza y el trabajo compartido durante este año.",
+      "Les deseo un 2027 con salud, logros y nuevos éxitos para todo el equipo.",
+    ].join("\n\n"),
+    closing: "Por un año próspero.",
   },
 };
 
@@ -55,7 +74,10 @@ function currentState() {
     theme,
     to: document.getElementById("to").value.trim(),
     greeting: document.getElementById("greeting").value.trim() || "Feliz y Próspero",
-    message: document.getElementById("message").value.trim(),
+    message: document.getElementById("message").value.trim() || DEFAULT_REFLECTION,
+    closing:
+      document.getElementById("closing").value.trim() ||
+      "Por un año nuevo de esperanza y alegría.",
     from: document.getElementById("from").value.trim(),
   };
 }
@@ -81,6 +103,21 @@ function drawStar(x, y, radius, color) {
     else ctx.lineTo(px, py);
   }
   ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawHeart(x, y, size, color) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size / 16, size / 16);
+  ctx.beginPath();
+  ctx.moveTo(0, 4);
+  ctx.bezierCurveTo(0, 0, -8, 0, -8, 5);
+  ctx.bezierCurveTo(-8, 10, 0, 13, 0, 16);
+  ctx.bezierCurveTo(0, 13, 8, 10, 8, 5);
+  ctx.bezierCurveTo(8, 0, 0, 0, 0, 4);
   ctx.fillStyle = color;
   ctx.fill();
   ctx.restore();
@@ -124,6 +161,19 @@ function wrapText(text, maxWidth, font) {
   return lines;
 }
 
+function reflectionLines(text, maxWidth, font) {
+  const paragraphs = text
+    .split(/\n+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const lines = [];
+  paragraphs.forEach((paragraph, index) => {
+    lines.push(...wrapText(paragraph, maxWidth, font));
+    if (index < paragraphs.length - 1) lines.push("");
+  });
+  return lines;
+}
+
 function drawFrame(theme) {
   ctx.strokeStyle = theme.frame;
   ctx.lineWidth = 3;
@@ -158,10 +208,8 @@ function drawCard(state) {
       ctx.fillStyle = `rgba(246, 237, 214, ${0.18 + ((i * 13) % 40) / 100})`;
       ctx.fillRect(x, y, 1.6, 1.6);
     }
-    drawFirework(168, 228, 54, theme.firework);
-    drawFirework(912, 248, 48, theme.firework);
-    drawFirework(168, 1092, 46, theme.firework);
-    drawFirework(912, 1072, 52, theme.firework);
+    drawFirework(156, 210, 46, theme.firework);
+    drawFirework(924, 228, 42, theme.firework);
   } else {
     ctx.fillStyle = "rgba(176, 137, 62, 0.08)";
     for (let i = 0; i < 90; i += 1) {
@@ -175,66 +223,91 @@ function drawCard(state) {
 
   ctx.textAlign = "center";
   ctx.fillStyle = theme.muted;
-  ctx.font = "600 42px Caveat, cursive";
-  ctx.fillText("Fin de año", width / 2, 168);
+  ctx.font = "600 36px Caveat, cursive";
+  ctx.fillText("Gracias, 2026", width / 2, 128);
 
-  let greetingSize = 92;
+  let greetingSize = 78;
   ctx.font = `${greetingSize}px 'Great Vibes', cursive`;
-  while (greetingSize > 58 && ctx.measureText(state.greeting).width > 700) {
+  while (greetingSize > 52 && ctx.measureText(state.greeting).width > 760) {
     greetingSize -= 2;
     ctx.font = `${greetingSize}px 'Great Vibes', cursive`;
   }
-  ctx.fillStyle = goldFill(theme, 210, greetingSize);
-  ctx.fillText(state.greeting, width / 2, 290);
+  ctx.fillStyle = goldFill(theme, 150, greetingSize);
+  ctx.fillText(state.greeting, width / 2, 214);
 
-  let yearLineSize = 88;
+  let yearLineSize = 64;
   ctx.font = `${yearLineSize}px 'Great Vibes', cursive`;
-  while (yearLineSize > 52 && ctx.measureText("Año Nuevo").width > 700) {
+  while (yearLineSize > 44 && ctx.measureText("Año Nuevo").width > 700) {
     yearLineSize -= 2;
     ctx.font = `${yearLineSize}px 'Great Vibes', cursive`;
   }
-  ctx.fillStyle = goldFill(theme, 310, yearLineSize);
-  ctx.fillText("Año Nuevo", width / 2, 378);
+  ctx.fillStyle = goldFill(theme, 230, yearLineSize);
+  ctx.fillText("Año Nuevo", width / 2, 286);
 
   ctx.strokeStyle = theme.frame;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(300, 410);
-  ctx.lineTo(500, 410);
-  ctx.moveTo(580, 410);
-  ctx.lineTo(780, 410);
+  ctx.moveTo(320, 318);
+  ctx.lineTo(500, 318);
+  ctx.moveTo(580, 318);
+  ctx.lineTo(760, 318);
   ctx.stroke();
-  drawStar(width / 2, 410, 12, theme.star);
+  drawStar(width / 2, 318, 11, theme.star);
 
-  ctx.fillStyle = goldFill(theme, 470, 210);
-  ctx.font = "700 220px Cinzel, serif";
-  ctx.fillText("2027", width / 2, 680);
+  ctx.fillStyle = goldFill(theme, 348, 120);
+  ctx.font = "700 132px Cinzel, serif";
+  ctx.fillText("2027", width / 2, 468);
 
+  let cursorY = 548;
   if (state.to) {
     ctx.fillStyle = theme.ink;
-    ctx.font = "600 44px Caveat, cursive";
-    ctx.fillText(`Para ${state.to}`, width / 2, 762);
+    ctx.font = "600 40px Caveat, cursive";
+    ctx.fillText(`Para ${state.to}`, width / 2, cursorY);
+    cursorY += 58;
   }
 
-  const message = state.message || "Les deseo un feliz y próspero año nuevo.";
-  const messageFont = "500 42px Caveat, cursive";
-  const lines = wrapText(message, 760, messageFont);
+  let messageSize = 36;
+  let messageFont = `500 ${messageSize}px Caveat, cursive`;
+  let lines = reflectionLines(state.message, 820, messageFont);
+  const textBottom = 1008;
+  while (
+    messageSize > 28 &&
+    cursorY + lines.length * (messageSize + 10) > textBottom
+  ) {
+    messageSize -= 1;
+    messageFont = `500 ${messageSize}px Caveat, cursive`;
+    lines = reflectionLines(state.message, 820, messageFont);
+  }
+
   ctx.fillStyle = theme.ink;
   ctx.font = messageFont;
-  const startY = state.to ? 830 : 800;
-  lines.slice(0, 5).forEach((line, index) => {
-    ctx.fillText(line, width / 2, startY + index * 50);
+  const lineHeight = messageSize + 10;
+  lines.forEach((line) => {
+    if (line) ctx.fillText(line, width / 2, cursorY);
+    cursorY += line ? lineHeight : lineHeight * 0.6;
   });
+
+  const closingY = Math.min(Math.max(cursorY + 78, 1040), state.from ? 1110 : 1148);
+  drawHeart(width / 2, closingY - 62, 14, theme.star);
+
+  let closingSize = 46;
+  ctx.font = `${closingSize}px 'Great Vibes', cursive`;
+  while (closingSize > 32 && ctx.measureText(state.closing).width > 820) {
+    closingSize -= 2;
+    ctx.font = `${closingSize}px 'Great Vibes', cursive`;
+  }
+  ctx.fillStyle = goldFill(theme, closingY - closingSize, closingSize);
+  ctx.fillText(state.closing, width / 2, closingY);
 
   if (state.from) {
     ctx.fillStyle = theme.muted;
-    ctx.font = "56px 'Great Vibes', cursive";
+    ctx.font = "46px 'Great Vibes', cursive";
     ctx.fillText(`Con cariño, ${state.from}`, width / 2, 1192);
   }
 
   ctx.fillStyle = theme.muted;
-  ctx.font = "600 38px Caveat, cursive";
-  ctx.fillText("Salud, alegría y prosperidad", width / 2, 1252);
+  ctx.font = "600 32px Caveat, cursive";
+  ctx.fillText("Salud, alegría y prosperidad", width / 2, 1244);
 }
 
 function render() {
@@ -244,14 +317,14 @@ function render() {
 async function readyFonts() {
   if (!document.fonts) return;
   await Promise.all([
-    document.fonts.load("92px 'Great Vibes'"),
-    document.fonts.load("88px 'Great Vibes'"),
-    document.fonts.load("56px 'Great Vibes'"),
-    document.fonts.load("500 42px Caveat"),
-    document.fonts.load("600 44px Caveat"),
-    document.fonts.load("600 42px Caveat"),
-    document.fonts.load("600 38px Caveat"),
-    document.fonts.load("700 220px Cinzel"),
+    document.fonts.load("78px 'Great Vibes'"),
+    document.fonts.load("64px 'Great Vibes'"),
+    document.fonts.load("46px 'Great Vibes'"),
+    document.fonts.load("500 36px Caveat"),
+    document.fonts.load("600 40px Caveat"),
+    document.fonts.load("600 36px Caveat"),
+    document.fonts.load("600 32px Caveat"),
+    document.fonts.load("700 132px Cinzel"),
   ]);
   await document.fonts.ready;
 }
@@ -265,10 +338,11 @@ document.getElementById("editor").addEventListener("input", render);
 document.querySelectorAll("[data-preset]").forEach((button) => {
   button.addEventListener("click", () => {
     const preset = PRESETS[button.dataset.preset];
-    document.getElementById("to").value = preset.to;
+    if (preset.to !== undefined) document.getElementById("to").value = preset.to;
     document.getElementById("message").value = preset.message;
+    document.getElementById("closing").value = preset.closing;
     render();
-    setStatus("Mensaje actualizado.");
+    setStatus("Reflexión actualizada.");
   });
 });
 
