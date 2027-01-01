@@ -12,4 +12,4 @@ Luego entra a `http://127.0.0.1:8000`.
 
 Puedes cambiar el destinatario, el mensaje y la firma, elegir el estilo Medianoche dorada o Champán marfil, descargar la imagen en PNG o imprimirla.
 
-El diseño toma como referencia las postales de Año Nuevo 2027 más habituales: letras doradas, el año en grande y un fondo de noche o papel marfil.
+El diseño usa letra manuscrita en el saludo, el mensaje y la firma, con el año 2027 en grande y un fondo de noche o papel marfil.

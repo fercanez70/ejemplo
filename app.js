@@ -175,8 +175,8 @@ function drawCard(state) {
 
   ctx.textAlign = "center";
   ctx.fillStyle = theme.muted;
-  ctx.font = "500 28px Cinzel, serif";
-  ctx.fillText("FIN DE AÑO", width / 2, 170);
+  ctx.font = "600 42px Caveat, cursive";
+  ctx.fillText("Fin de año", width / 2, 168);
 
   let greetingSize = 92;
   ctx.font = `${greetingSize}px 'Great Vibes', cursive`;
@@ -187,9 +187,14 @@ function drawCard(state) {
   ctx.fillStyle = goldFill(theme, 210, greetingSize);
   ctx.fillText(state.greeting, width / 2, 290);
 
-  ctx.fillStyle = goldFill(theme, 310, 70);
-  ctx.font = "600 64px 'Cormorant Garamond', serif";
-  ctx.fillText("Año Nuevo", width / 2, 370);
+  let yearLineSize = 88;
+  ctx.font = `${yearLineSize}px 'Great Vibes', cursive`;
+  while (yearLineSize > 52 && ctx.measureText("Año Nuevo").width > 700) {
+    yearLineSize -= 2;
+    ctx.font = `${yearLineSize}px 'Great Vibes', cursive`;
+  }
+  ctx.fillStyle = goldFill(theme, 310, yearLineSize);
+  ctx.fillText("Año Nuevo", width / 2, 378);
 
   ctx.strokeStyle = theme.frame;
   ctx.lineWidth = 1.5;
@@ -207,28 +212,29 @@ function drawCard(state) {
 
   if (state.to) {
     ctx.fillStyle = theme.ink;
-    ctx.font = "italic 500 34px 'Cormorant Garamond', serif";
-    ctx.fillText(`Para ${state.to}`, width / 2, 760);
+    ctx.font = "600 44px Caveat, cursive";
+    ctx.fillText(`Para ${state.to}`, width / 2, 762);
   }
 
   const message = state.message || "Les deseo un feliz y próspero año nuevo.";
-  const lines = wrapText(message, 760, "500 34px 'Cormorant Garamond', serif");
+  const messageFont = "500 42px Caveat, cursive";
+  const lines = wrapText(message, 760, messageFont);
   ctx.fillStyle = theme.ink;
-  ctx.font = "500 34px 'Cormorant Garamond', serif";
+  ctx.font = messageFont;
   const startY = state.to ? 830 : 800;
   lines.slice(0, 5).forEach((line, index) => {
-    ctx.fillText(line, width / 2, startY + index * 46);
+    ctx.fillText(line, width / 2, startY + index * 50);
   });
 
   if (state.from) {
     ctx.fillStyle = theme.muted;
-    ctx.font = "500 28px Outfit, sans-serif";
-    ctx.fillText(`Con cariño, ${state.from}`, width / 2, 1188);
+    ctx.font = "56px 'Great Vibes', cursive";
+    ctx.fillText(`Con cariño, ${state.from}`, width / 2, 1192);
   }
 
   ctx.fillStyle = theme.muted;
-  ctx.font = "500 22px Cinzel, serif";
-  ctx.fillText("SALUD  ·  ALEGRÍA  ·  PROSPERIDAD", width / 2, 1250);
+  ctx.font = "600 38px Caveat, cursive";
+  ctx.fillText("Salud, alegría y prosperidad", width / 2, 1252);
 }
 
 function render() {
@@ -239,13 +245,13 @@ async function readyFonts() {
   if (!document.fonts) return;
   await Promise.all([
     document.fonts.load("92px 'Great Vibes'"),
-    document.fonts.load("600 64px 'Cormorant Garamond'"),
-    document.fonts.load("italic 500 34px 'Cormorant Garamond'"),
-    document.fonts.load("500 34px 'Cormorant Garamond'"),
+    document.fonts.load("88px 'Great Vibes'"),
+    document.fonts.load("56px 'Great Vibes'"),
+    document.fonts.load("500 42px Caveat"),
+    document.fonts.load("600 44px Caveat"),
+    document.fonts.load("600 42px Caveat"),
+    document.fonts.load("600 38px Caveat"),
     document.fonts.load("700 220px Cinzel"),
-    document.fonts.load("500 28px Cinzel"),
-    document.fonts.load("500 22px Cinzel"),
-    document.fonts.load("500 28px Outfit"),
   ]);
   await document.fonts.ready;
 }
