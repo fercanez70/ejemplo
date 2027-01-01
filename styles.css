@@ -69,10 +69,10 @@ body {
 
 .top h1 {
   margin: 0;
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-weight: 600;
-  font-size: clamp(2.1rem, 4vw, 3.4rem);
-  line-height: 1.05;
+  font-family: "Great Vibes", cursive;
+  font-weight: 400;
+  font-size: clamp(2.4rem, 5vw, 3.8rem);
+  line-height: 1.15;
 }
 
 .lead {
@@ -162,7 +162,7 @@ textarea {
 
 textarea {
   resize: vertical;
-  min-height: 110px;
+  min-height: 168px;
 }
 
 .presets {
